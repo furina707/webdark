@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WebDark</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z" fill="currentColor"/></svg>
+      <span>WebDark</span>
+    </div>
+  </header>
+
+  <main>
+    <p class="status" id="statusText">Dark mode is <strong>OFF</strong></p>
+    <div class="setting-row">
+      <span>Enable WebDark</span>
+      <label class="switch" aria-label="Enable WebDark whitelist mode">
+        <input id="globalToggle" type="checkbox">
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="site-card">
+      <div class="site-info">
+        <span class="globe">🌐</span>
+        <span id="siteHost">—</span>
+      </div>
+      <label class="switch small" aria-label="Enable dark mode for this site">
+        <input id="siteToggle" type="checkbox" disabled>
+        <span class="slider"></span>
+      </label>
+    </div>
+    <p class="hint" id="siteHint">Only whitelisted sites use dark mode.</p>
+
+    <section class="exceptions">
+      <h3>Site whitelist <span id="exceptionCount"></span></h3>
+      <ul id="siteList"></ul>
+      <p class="empty" id="emptyMsg">No whitelisted sites yet.</p>
+    </section>
+  </main>
+
+  <footer>
+    <button id="resetBtn" class="link-btn">Reset all</button>
+    <span class="version">v1.0.2</span>
+  </footer>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+
+/* WebDark — injected dark theme. Prefixed with html[data-webdark="on"] for specificity. */
+html[data-webdark="on"] {
+  color-scheme: dark !important;
+  min-height: 100%;
+  background-color: #121212 !important;
+  --webdark-bg: #121212;
+  --webdark-fg: #e6e6e6;
+  --webdark-panel: #1e1e1e;
+  --webdark-border: #333;
+  --webdark-muted: #9e9e9e;
+}
+html[data-webdark="on"] body,
+html[data-webdark="on"] #root,
+html[data-webdark="on"] #app {
+  background-color: var(--webdark-bg) !important;
+  background-image: none !important;
+  color: var(--webdark-fg) !important;
+}
+html[data-webdark="on"] body {
+  min-height: 100vh;
+}
+html[data-webdark="on"] :is(main, section, article, aside) > :is(div, section, article),
+html[data-webdark="on"] :is(.card, .panel, [data-panel], [class*="panel"]):not([role="progressbar"]):not([role="status"]) {
+  background-color: var(--webdark-panel) !important;
+  color: var(--webdark-fg) !important;
+  border-color: var(--webdark-border) !important;
+}
+html[data-webdark="on"] :is(body, main, section, article, aside, nav, header, footer, div, p, span, li, td, th, label) {
+  color: var(--webdark-fg);
+  border-color: var(--webdark-border);
+}
+html[data-webdark="on"] :is(img, picture, canvas, video, svg, svg *, code, pre) {
+  color: revert !important;
+  background-color: revert !important;
+  background-image: revert !important;
+  border-color: revert !important;
+  box-shadow: revert !important;
+  text-shadow: revert !important;
+}
+html[data-webdark="on"] :is(a, button, input, textarea, select, summary) {
+  color: #8ab4f8;
+}
+html[data-webdark="on"] :is(a:visited) { color: #c58af9 !important; }
+html[data-webdark="on"] :is(button, input[type="button"], input[type="submit"], input[type="reset"], .button, [role="button"]) {
+  background-color: var(--webdark-panel) !important;
+  border: 1px solid var(--webdark-border) !important;
+  border-radius: 4px !important;
+  color: var(--webdark-fg) !important;
+  cursor: pointer;
+}
+html[data-webdark="on"] :is(button, [role="button"]):hover,
+html[data-webdark="on"] :is(button, [role="button"]):focus {
+  background-color: #2a2a2a !important;
+}
+html[data-webdark="on"] :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select) {
+  background-color: #1a1a1a !important;
+  border: 1px solid var(--webdark-border) !important;
+  color: var(--webdark-fg) !important;
+  padding: 4px 6px;
+}
+html[data-webdark="on"] input::placeholder,
+html[data-webdark="on"] textarea::placeholder { color: var(--webdark-muted) !important; }
+html[data-webdark="on"] :is([role="img"], [role="progressbar"], [role="status"], [role="alert"]) {
+  color: revert !important;
+  background-color: revert !important;
+  border-color: revert !important;
+  box-shadow: revert !important;
+}
+html[data-webdark="on"] :is(header, footer, nav, aside, article, section, main, dialog, [role="dialog"], [role="banner"], [role="navigation"]) {
+  background-color: var(--webdark-panel) !important;
+}
+html[data-webdark="on"] body :where(*, *::before, *::after):where(:not(img):not(picture):not(video):not(canvas):not(svg):not(svg *):not(button):not(input):not(textarea):not(select):not([role="img"]):not([role="progressbar"]):not([role="status"]):not([role="alert"])) {
+  border-color: var(--webdark-border) !important;
+  box-shadow: none !important;
+  color: var(--webdark-fg) !important;
+  text-shadow: none !important;
+}
+html[data-webdark="on"] body [data-webdark-light-background="opaque"] {
+  background-color: var(--webdark-panel) !important;
+}
+html[data-webdark="on"] body [data-webdark-light-background="translucent"] {
+  background-color: rgba(30, 30, 30, 0.82) !important;
+}
+html[data-webdark="on"] body :where(a, button, input, textarea, select, summary) {
+  color: #8ab4f8 !important;
+}
+html[data-webdark="on"] body :where(button, input[type="button"], input[type="submit"], input[type="reset"], [role="button"]) {
+  background-color: var(--webdark-panel) !important;
+  border-color: var(--webdark-border) !important;
+  color: var(--webdark-fg) !important;
+}
+html[data-webdark="on"] body :where(h1, h2, h3, h4, h5, h6, strong, b) {
+  color: #fff !important;
+}
+html[data-webdark="on"] :is(table, thead, tbody, tr, th, td) {
+  background-color: transparent !important;
+  border-color: var(--webdark-border) !important;
+}
+html[data-webdark="on"] tr:nth-child(even) { background-color: #1a1a1a !important; }
+html[data-webdark="on"] :is(h1, h2, h3, h4, h5, h6, strong, b) { color: #fff !important; }
+html[data-webdark="on"] :is(small, time, figcaption, .muted, .meta) { color: var(--webdark-muted) !important; }
+html[data-webdark="on"] :is(img, video, canvas, svg) { opacity: 0.92; }
+html[data-webdark="on"] :is(hr) { border-color: var(--webdark-border) !important; }
+html[data-webdark="on"] :is(::-webkit-scrollbar) { width: 10px; height: 10px; }
+html[data-webdark="on"] :is(::-webkit-scrollbar-track) { background: #1a1a1a !important; }
+html[data-webdark="on"] :is(::-webkit-scrollbar-thumb) { background: #444 !important; border-radius: 5px; }
+html[data-webdark="on"] ::selection { background-color: #42536b !important; color: #fff !important; }

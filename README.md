@@ -6,6 +6,7 @@ A Manifest V3 browser extension that force-applies a dark theme only to websites
 
 - **Global toggle** — enable or disable the whitelist mode from the popup.
 - **Whitelist** — enable dark mode only for the hostnames you add.
+- **Embedded pages** — Chaoxing frames and its embedded cloud drive inherit the whitelist state of the parent page; unrelated external frames do not.
 - **Persistence** — settings saved via `chrome.storage.local`.
 - **Dynamic styling** — dark theme styles are added to the page only while enabled and removed immediately when disabled.
 - **Toolbar icon state** — icon changes to indicate on/off for the current site.

@@ -2,10 +2,16 @@
   'use strict';
   const BADGE_ID = 'webdark-version-badge';
   const LIGHT_BACKGROUND_ATTRIBUTE = 'data-webdark-light-background';
+  const EMBEDDED_HOST_PARENTS = {
+    'pan-yz.cldisk.com': ['i.chaoxing.com']
+  };
   let pendingEnabled = false;
   let rootObserver = null;
   let backgroundObserver = null;
   let observingBackgrounds = false;
+  let observedBody = null;
+  let observedRoot = null;
+  let currentEnabled = false;
 
   function clearDarkBackgrounds() {
     if (backgroundObserver) {
@@ -13,6 +19,8 @@
       backgroundObserver = null;
     }
     observingBackgrounds = false;
+    observedBody = null;
+    observedRoot = null;
     document.querySelectorAll('[' + LIGHT_BACKGROUND_ATTRIBUTE + ']').forEach((element) => {
       element.removeAttribute(LIGHT_BACKGROUND_ATTRIBUTE);
     });
@@ -63,24 +71,56 @@
     }
     if (observingBackgrounds) return;
 
-    scanLightBackgrounds(document.body);
+    observedBody = document.body;
+    observedRoot = document.documentElement;
+    scanLightBackgrounds(observedBody);
     backgroundObserver = new MutationObserver((records) => {
+      if (document.documentElement !== observedRoot) {
+        observedRoot = document.documentElement;
+        if (observedRoot && currentEnabled) {
+          observedRoot.setAttribute('data-webdark', 'on');
+        }
+      }
+      if (document.body !== observedBody) {
+        observedBody = document.body;
+        if (observedBody) scanLightBackgrounds(observedBody);
+        return;
+      }
       records.forEach((record) => {
         if (record.type === 'attributes') {
+          if (record.target === observedRoot &&
+              record.attributeName === 'data-webdark') {
+            if (currentEnabled && observedRoot.getAttribute('data-webdark') !== 'on') {
+              observedRoot.setAttribute('data-webdark', 'on');
+            }
+            return;
+          }
           updateLightBackground(record.target);
         } else {
           record.addedNodes.forEach(scanLightBackgrounds);
         }
       });
     });
-    backgroundObserver.observe(document.body, {
+    backgroundObserver.observe(document, {
       attributes: true,
-      attributeFilter: ['class', 'style'],
+      attributeFilter: ['class', 'style', 'data-webdark'],
       childList: true,
       subtree: true
     });
     observingBackgrounds = true;
   }
+
+  document.addEventListener('load', (event) => {
+    const target = event.target;
+    if (!observingBackgrounds || !target || target.tagName !== 'LINK' ||
+        !target.rel.toLowerCase().split(/\s+/).includes('stylesheet')) return;
+    requestAnimationFrame(() => {
+      if (observingBackgrounds && document.body) scanLightBackgrounds(document.body);
+    });
+  }, true);
+  window.addEventListener('pageshow', () => {
+    if (observingBackgrounds && document.body) scanLightBackgrounds(document.body);
+  });
 
   function updateVersionBadge(enabled) {
     const existing = document.getElementById(BADGE_ID);
@@ -104,6 +144,7 @@
   }
 
   function apply(enabled) {
+    currentEnabled = !!enabled;
     const root = document.documentElement;
     if (!root) {
       pendingEnabled = enabled;
@@ -131,10 +172,24 @@
 
   function isEnabledForHost(data) {
     if (!data.enabled) return false;
+    const sites = data.sites || {};
+    const isWhitelisted = (host) =>
+      Object.prototype.hasOwnProperty.call(sites, host) && !!sites[host];
+    const isChaoxingHost = (host) =>
+      host === 'chaoxing.com' || host.endsWith('.chaoxing.com');
     const host = location.hostname;
-    return data.sites && Object.prototype.hasOwnProperty.call(data.sites, host)
-      ? !!data.sites[host]
-      : false;
+    if (isWhitelisted(host)) return true;
+    if (location.ancestorOrigins) {
+      for (const origin of location.ancestorOrigins) {
+        try {
+          const ancestorHost = new URL(origin).hostname;
+          if (!isWhitelisted(ancestorHost)) continue;
+          if (!host || (isChaoxingHost(host) && isChaoxingHost(ancestorHost))) return true;
+          if (EMBEDDED_HOST_PARENTS[host]?.includes(ancestorHost)) return true;
+        } catch (e) {}
+      }
+    }
+    return false;
   }
 
   try {

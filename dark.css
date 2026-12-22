@@ -4,6 +4,7 @@ html[data-webdark="on"] {
   color-scheme: dark !important;
   min-height: 100%;
   background-color: #121212 !important;
+  background-image: none !important;
   --webdark-bg: #121212;
   --webdark-fg: #e6e6e6;
   --webdark-panel: #1e1e1e;
@@ -38,9 +39,6 @@ html[data-webdark="on"] :is(img, picture, canvas, video, svg, svg *, code, pre) 
   box-shadow: revert !important;
   text-shadow: revert !important;
 }
-html[data-webdark="on"] :is(a, button, input, textarea, select, summary) {
-  color: #8ab4f8;
-}
 html[data-webdark="on"] :is(a:visited) { color: #c58af9 !important; }
 html[data-webdark="on"] :is(button, input[type="button"], input[type="submit"], input[type="reset"], .button, [role="button"]) {
   background-color: var(--webdark-panel) !important;
@@ -66,21 +64,27 @@ html[data-webdark="on"] :is([role="img"], [role="progressbar"], [role="status"],
   background-color: revert !important;
   border-color: revert !important;
   box-shadow: revert !important;
+  text-shadow: revert !important;
 }
 html[data-webdark="on"] :is(header, footer, nav, aside, article, section, main, dialog, [role="dialog"], [role="banner"], [role="navigation"]) {
   background-color: var(--webdark-panel) !important;
 }
-html[data-webdark="on"] body :where(*, *::before, *::after):where(:not(img):not(picture):not(video):not(canvas):not(svg):not(svg *):not(button):not(input):not(textarea):not(select):not([role="img"]):not([role="progressbar"]):not([role="status"]):not([role="alert"])) {
+/* CSS Adapter (P0) — 按属性职责拆分，匹配有限元素类别，不使用全元素 * 选择器。 */
+html[data-webdark="on"] body :where(div, section, article, main, aside, header, footer, nav, ul, ol, li, form, fieldset, figure, details, blockquote) {
+  color: var(--webdark-fg) !important;
   border-color: var(--webdark-border) !important;
   box-shadow: none !important;
+}
+html[data-webdark="on"] body :where(p, span, a, label, td, th, small, time, figcaption, h1, h2, h3, h4, h5, h6, strong, b, em, i, q, cite, dd, dt, caption) {
   color: var(--webdark-fg) !important;
   text-shadow: none !important;
 }
-html[data-webdark="on"] body [data-webdark-light-background="opaque"] {
-  background-color: var(--webdark-panel) !important;
-}
-html[data-webdark="on"] body [data-webdark-light-background="translucent"] {
-  background-color: rgba(30, 30, 30, 0.82) !important;
+html[data-webdark="on"] body :where(div, section, article, main, aside, header, footer, nav, ul, ol, li, form, figure)::before,
+html[data-webdark="on"] body :where(div, section, article, main, aside, header, footer, nav, ul, ol, li, form, figure)::after {
+  color: var(--webdark-fg) !important;
+  border-color: var(--webdark-border) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
 }
 html[data-webdark="on"] body :where(a, button, input, textarea, select, summary) {
   color: #8ab4f8 !important;
@@ -90,17 +94,15 @@ html[data-webdark="on"] body :where(button, input[type="button"], input[type="su
   border-color: var(--webdark-border) !important;
   color: var(--webdark-fg) !important;
 }
-html[data-webdark="on"] body :where(h1, h2, h3, h4, h5, h6, strong, b) {
-  color: #fff !important;
-}
 html[data-webdark="on"] :is(table, thead, tbody, tr, th, td) {
   background-color: transparent !important;
   border-color: var(--webdark-border) !important;
 }
-html[data-webdark="on"] tr:nth-child(even) { background-color: #1a1a1a !important; }
-html[data-webdark="on"] :is(h1, h2, h3, h4, h5, h6, strong, b) { color: #fff !important; }
+html[data-webdark="on"] :is(h1, h2, h3, h4, h5, h6, strong, b) {
+  color: #fff !important;
+  text-shadow: none !important;
+}
 html[data-webdark="on"] :is(small, time, figcaption, .muted, .meta) { color: var(--webdark-muted) !important; }
-html[data-webdark="on"] :is(img, video, canvas, svg) { opacity: 0.92; }
 html[data-webdark="on"] :is(hr) { border-color: var(--webdark-border) !important; }
 html[data-webdark="on"] :is(::-webkit-scrollbar) { width: 10px; height: 10px; }
 html[data-webdark="on"] :is(::-webkit-scrollbar-track) { background: #1a1a1a !important; }

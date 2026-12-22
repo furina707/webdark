@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "WebDark — Force Dark Theme",
-  "version": "1.0.2",
+  "version": "1.0.4",
   "description": "Force a dark theme only on websites in a configurable whitelist.",
   "permissions": [
     "storage"
@@ -29,9 +29,42 @@
   "content_scripts": [
     {
       "matches": [
+        "*://www.workbuddy.cn/*",
+        "*://open.weixin.qq.com/*"
+      ],
+      "js": [
+        "adapters/workbuddy.js"
+      ],
+      "css": [
+        "adapters/workbuddy.css"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_origin_as_fallback": true
+    },
+    {
+      "matches": [
+        "*://chaoxing.com/*",
+        "*://*.chaoxing.com/*",
+        "*://pan-yz.cldisk.com/*"
+      ],
+      "js": [
+        "adapters/chaoxing.js"
+      ],
+      "css": [
+        "adapters/chaoxing.css"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_origin_as_fallback": true
+    },
+    {
+      "matches": [
         "<all_urls>"
       ],
       "js": [
+        "storage.js",
+        "frame-context.js",
         "content.js"
       ],
       "css": [

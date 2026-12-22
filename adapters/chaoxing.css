@@ -1,0 +1,7 @@
+/* Site Adapter — Chaoxing. Loaded only on matching hosts. */
+html[data-webdark="on"] body [data-webdark-light-background="opaque"] {
+  background-color: var(--webdark-panel) !important;
+}
+html[data-webdark="on"] body [data-webdark-light-background="translucent"] {
+  background-color: rgba(30, 30, 30, 0.82) !important;
+}

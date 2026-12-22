@@ -11,39 +11,32 @@
   const globalToggle = $('globalToggle');
   const siteToggle = $('siteToggle');
 
-  let state = { enabled: true, sites: {} };
+  let state = { enabled: true, blacklist: {} };
   let currentHost = '';
 
+  // State distribution is owned by the Controller: storage.onChanged in
+  // background.js broadcasts to every tab. The popup only persists config.
   function save() {
-    chrome.storage.local.set({ enabled: state.enabled, sites: state.sites });
-    broadcastCurrent();
+    WebDarkStorage.write({ enabled: state.enabled, blacklist: state.blacklist });
   }
-  function broadcastCurrent() {
-    const on = effectiveFor(currentHost);
-    try {
-      chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-        const tabId = tabs && tabs[0] && tabs[0].id;
-        chrome.runtime.sendMessage({ type: 'WEBDARK_BROADCAST', tabId, enabled: on });
-      });
-    } catch (e) {}
+  function isExcluded(host) {
+    return WebDarkStorage.isBlacklisted(state, host);
   }
   function effectiveFor(host) {
-    return state.enabled &&
-      Object.prototype.hasOwnProperty.call(state.sites, host) &&
-      !!state.sites[host];
+    return WebDarkStorage.shouldApply(state, host);
   }
   function renderStatus() {
-    statusText.innerHTML = 'Whitelist mode is <strong>' + (state.enabled ? 'ON' : 'OFF') + '</strong>';
+    statusText.innerHTML = 'Blacklist mode is <strong>' + (state.enabled ? 'ON' : 'OFF') + '</strong>';
     globalToggle.checked = state.enabled;
     if (currentHost) {
       siteHost.textContent = currentHost;
       siteToggle.disabled = !state.enabled;
-      siteToggle.checked = effectiveFor(currentHost);
-      siteHint.textContent = effectiveFor(currentHost)
-        ? 'This site is whitelisted and uses dark mode.'
-        : state.enabled
-          ? 'This site is not whitelisted. Enable it to use dark mode.'
-          : 'Turn WebDark on to manage the whitelist.';
+      siteToggle.checked = !isExcluded(currentHost);
+      siteHint.textContent = !state.enabled
+        ? 'Turn WebDark on to manage the blacklist.'
+        : effectiveFor(currentHost)
+          ? 'This site uses dark mode. Uncheck to exclude it.'
+          : 'This site is excluded and is not affected by WebDark.';
     } else {
       siteHost.textContent = 'No active tab';
       siteToggle.checked = false;
@@ -53,7 +46,7 @@
     renderList();
   }
   function renderList() {
-    const hosts = Object.keys(state.sites).filter((host) => !!state.sites[host]).sort();
+    const hosts = Object.keys(state.blacklist).filter((host) => !!state.blacklist[host]).sort();
     exceptionCount.textContent = hosts.length ? '(' + hosts.length + ')' : '';
     siteList.innerHTML = '';
     emptyMsg.style.display = hosts.length ? 'none' : 'block';
@@ -61,14 +54,14 @@
       const li = document.createElement('li');
       const name = document.createElement('span');
       name.className = 'host';
-      name.textContent = host + ' → ON';
+      name.textContent = host + ' → excluded';
       name.title = host;
       const btn = document.createElement('button');
       btn.className = 'remove';
       btn.textContent = '×';
-      btn.title = 'Remove from whitelist';
+      btn.title = 'Remove from blacklist';
       btn.addEventListener('click', () => {
-        delete state.sites[host];
+        delete state.blacklist[host];
         save();
         renderStatus();
       });
@@ -78,16 +71,8 @@
     });
   }
 
-  chrome.storage.local.get({ enabled: true, sites: {} }, (data) => {
-    const storedSites = data.sites || {};
-    const whitelist = {};
-    Object.keys(storedSites).forEach((host) => {
-      if (storedSites[host]) whitelist[host] = true;
-    });
-    state = { enabled: data.enabled !== false, sites: whitelist };
-    if (Object.keys(whitelist).length !== Object.keys(storedSites).length) {
-      chrome.storage.local.set({ sites: whitelist });
-    }
+  WebDarkStorage.read((data) => {
+    state = { enabled: data.enabled, blacklist: data.blacklist };
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
       if (tabs && tabs[0] && tabs[0].url) {
         try { currentHost = new URL(tabs[0].url).hostname; } catch (e) {}
@@ -104,18 +89,15 @@
 
   siteToggle.addEventListener('change', () => {
     if (!currentHost || !state.enabled) return;
-    if (siteToggle.checked) {
-      state.sites[currentHost] = true;
-    } else {
-      delete state.sites[currentHost];
-    }
+    if (siteToggle.checked) delete state.blacklist[currentHost];
+    else state.blacklist[currentHost] = true;
     save();
     renderStatus();
   });
 
   resetBtn.addEventListener('click', () => {
-    state = { enabled: true, sites: {} };
-    save();
+    state = WebDarkStorage.defaults();
+    WebDarkStorage.reset();
     renderStatus();
   });
 })();

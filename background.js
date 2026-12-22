@@ -1,3 +1,5 @@
+importScripts('storage.js');
+
 (() => {
   'use strict';
   const ICON_ON = 'icons/icon48.png';
@@ -16,38 +18,27 @@
     } catch (e) {}
   }
 
-  function stateForHost(host, data) {
-    if (!data.enabled) return false;
-    return !!(data.sites &&
-      Object.prototype.hasOwnProperty.call(data.sites, host) &&
-      data.sites[host]);
-  }
-
   chrome.runtime.onInstalled.addListener(() => {
-    chrome.storage.local.get({ enabled: true, sites: {} }, (data) => {
-      if (data.enabled === undefined) chrome.storage.local.set({ enabled: true });
-      if (!data.sites) chrome.storage.local.set({ sites: {} });
-      restoreAllTabs();
-    });
+    WebDarkStorage.migrate(restoreAllTabs);
   });
 
-  chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== 'local') return;
-    chrome.storage.local.get({ enabled: true, sites: {} }, (data) => {
+  WebDarkStorage.onChange(() => {
+    WebDarkStorage.read((data) => {
       chrome.tabs.query({}, (tabs) => {
         tabs.forEach((tab) => {
           try {
             let host = '';
             if (tab.url) { try { host = new URL(tab.url).hostname; } catch (e) {} }
-            setIcon(tab.id, stateForHost(host, data));
-            broadcast(tab.id, stateForHost(host, data));
+            const enabled = WebDarkStorage.shouldApply(data, host);
+            setIcon(tab.id, enabled);
+            broadcast(tab.id, enabled);
           } catch (e) {}
         });
       });
     });
   });
 
-  // Broadcast a specific state to a tab (used when popup changes a single site).
+  // Push the current state to every frame in a tab.
   function broadcast(tabId, enabled) {
     try {
       chrome.tabs.sendMessage(tabId, { type: 'WEBDARK_STATE', enabled }, () => {
@@ -57,29 +48,14 @@
       });
     } catch (e) {}
   }
-  chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-    if (msg && msg.type === 'WEBDARK_BROADCAST') {
-      if (msg.tabId !== undefined) broadcast(msg.tabId, msg.enabled);
-      else {
-        chrome.storage.local.get({ enabled: true, sites: {} }, (data) => {
-          chrome.tabs.query({}, (tabs) => tabs.forEach((t) => {
-            let host = '';
-            try { if (t.url) host = new URL(t.url).hostname; } catch (e) {}
-            broadcast(t.id, stateForHost(host, data));
-          }));
-        });
-      }
-      sendResponse({ ok: true });
-    }
-  });
 
   function restoreAllTabs() {
-    chrome.storage.local.get({ enabled: true, sites: {} }, (data) => {
+    WebDarkStorage.read((data) => {
       chrome.tabs.query({}, (tabs) => {
         tabs.forEach((tab) => {
           let host = '';
           try { if (tab.url) host = new URL(tab.url).hostname; } catch (e) {}
-          const enabled = stateForHost(host, data);
+          const enabled = WebDarkStorage.shouldApply(data, host);
           setIcon(tab.id, enabled);
           broadcast(tab.id, enabled);
         });
@@ -93,8 +69,8 @@
     chrome.tabs.get(info.tabId, (tab) => {
       let host = '';
       if (tab && tab.url) { try { host = new URL(tab.url).hostname; } catch (e) {} }
-      chrome.storage.local.get({ enabled: true, sites: {} }, (data) => {
-        setIcon(info.tabId, stateForHost(host, data));
+      WebDarkStorage.read((data) => {
+        setIcon(info.tabId, WebDarkStorage.shouldApply(data, host));
       });
     });
   });
@@ -102,8 +78,8 @@
     if (changeInfo.status === 'complete' || changeInfo.url) {
       let host = '';
       if (tab && tab.url) { try { host = new URL(tab.url).hostname; } catch (e) {} }
-      chrome.storage.local.get({ enabled: true, sites: {} }, (data) => {
-        const enabled = stateForHost(host, data);
+      WebDarkStorage.read((data) => {
+        const enabled = WebDarkStorage.shouldApply(data, host);
         setIcon(tabId, enabled);
         broadcast(tabId, enabled);
       });

@@ -1,0 +1,14 @@
+/* Site Adapter — WorkBuddy. Loaded only on matching hosts. */
+html[data-webdark-workbuddy="on"] {
+  background-image: none !important;
+}
+html[data-webdark-workbuddy="on"] .login-container {
+  background-color: var(--webdark-bg) !important;
+  background-image: none !important;
+}
+html[data-webdark-workbuddy="on"] .wb-login-v3 {
+  background-color: var(--webdark-panel) !important;
+}
+html[data-webdark-workbuddy="on"] canvas.wb-login-v3-backdrop {
+  filter: brightness(.7) saturate(.8);
+}

@@ -28,24 +28,25 @@
         <span class="globe">🌐</span>
         <span id="siteHost">—</span>
       </div>
-      <label class="switch small" aria-label="Enable dark mode for this site">
+      <label class="switch small" aria-label="Exclude this site from WebDark">
         <input id="siteToggle" type="checkbox" disabled>
         <span class="slider"></span>
       </label>
     </div>
-    <p class="hint" id="siteHint">Only whitelisted sites use dark mode.</p>
+    <p class="hint" id="siteHint">All sites use dark mode unless excluded.</p>
 
     <section class="exceptions">
-      <h3>Site whitelist <span id="exceptionCount"></span></h3>
+      <h3>Site blacklist <span id="exceptionCount"></span></h3>
       <ul id="siteList"></ul>
-      <p class="empty" id="emptyMsg">No whitelisted sites yet.</p>
+      <p class="empty" id="emptyMsg">No excluded sites yet.</p>
     </section>
   </main>
 
   <footer>
     <button id="resetBtn" class="link-btn">Reset all</button>
-    <span class="version">v1.0.2</span>
+    <span class="version">v1.0.4</span>
   </footer>
+  <script src="storage.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

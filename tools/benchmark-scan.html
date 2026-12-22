@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>WebDark — 全页扫描开销测量</title>
+  <style>
+    body { font: 14px/1.6 system-ui, sans-serif; margin: 2rem; color: #222; }
+    h1 { font-size: 1.4rem; }
+    table { border-collapse: collapse; margin: 1rem 0; }
+    th, td { border: 1px solid #ccc; padding: 6px 12px; text-align: left; }
+    th { background: #f2f2f2; }
+    button { padding: 6px 14px; cursor: pointer; }
+    .note { color: #666; max-width: 760px; }
+    #sandbox { position: absolute; left: -99999px; top: 0; width: 1000px; }
+  </style>
+</head>
+<body>
+  <h1>WebDark — 全页背景扫描开销测量</h1>
+  <p class="note">
+    独立测量旧机制（对每个元素调用 <code>getComputedStyle()</code> 并写属性）与新机制
+    （只改根节点属性，CSS 接管）的 JS 耗时。与扩展代码完全解耦，打开本页即可运行。
+  </p>
+  <p>
+    <label>元素数量 <input id="count" type="number" value="10000" min="100" step="100"></label>
+    <button id="run">运行测量</button>
+  </p>
+  <table>
+    <thead><tr><th>机制</th><th>平均耗时</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>旧：全量 getComputedStyle 扫描</td><td id="old">—</td><td>逐元素读计算样式 + 写 data 属性</td></tr>
+      <tr><td>新：CSS-only 主题应用</td><td id="new">—</td><td>只改根元素属性，无 DOM 遍历</td></tr>
+      <tr><td>比值</td><td id="ratio">—</td><td>旧 / 新</td></tr>
+    </tbody>
+  </table>
+  <p class="note">
+    说明：新机制的耗时接近 0，但浏览器仍会为 CSS 规则做样式计算和绘制；
+    本工具衡量的是扩展强加给主线程的同步 JS 开销，其中 <code>getComputedStyle()</code>
+    会强制样式刷新，是大型页面上卡顿的主要来源。
+  </p>
+  <div id="sandbox"></div>
+
+  <script>
+    const sandbox = document.getElementById('sandbox');
+    const countInput = document.getElementById('count');
+    const outOld = document.getElementById('old');
+    const outNew = document.getElementById('new');
+    const outRatio = document.getElementById('ratio');
+
+    function build(n) {
+      sandbox.textContent = '';
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < n; i++) {
+        const div = document.createElement('div');
+        div.className = 'block';
+        if (i % 3 === 0) div.style.background = 'linear-gradient(#fff, #eee)';
+        else if (i % 3 === 1) div.style.background = '#fafafa';
+        frag.appendChild(div);
+      }
+      sandbox.appendChild(frag);
+      return sandbox.querySelectorAll('.block');
+    }
+
+    function measure(fn, runs) {
+      const samples = [];
+      for (let i = 0; i < runs; i++) {
+        const t0 = performance.now();
+        fn();
+        samples.push(performance.now() - t0);
+      }
+      return samples.reduce((a, b) => a + b, 0) / samples.length;
+    }
+
+    function oldScan(elements) {
+      elements.forEach((el) => {
+        el.removeAttribute('data-webdark-light-background');
+        const style = getComputedStyle(el);
+        const c = style.backgroundColor.match(/[\d.]+/g);
+        if (c && Number(c[0]) > 110) {
+          el.setAttribute('data-webdark-light-background', 'opaque');
+        }
+      });
+    }
+
+    function cssOnly() {
+      document.documentElement.setAttribute('data-webdark', 'on');
+    }
+
+    document.getElementById('run').addEventListener('click', () => {
+      const n = Math.max(100, Number(countInput.value) || 10000);
+      const elements = build(n);
+      const runs = 3;
+      const oldMs = measure(() => oldScan(elements), runs);
+      const newMs = measure(cssOnly, runs);
+      outOld.textContent = oldMs.toFixed(2) + ' ms';
+      outNew.textContent = newMs.toFixed(3) + ' ms';
+      outRatio.textContent = (newMs > 0 ? (oldMs / newMs).toFixed(0) : '∞') + '×';
+    });
+  </script>
+</body>
+</html>
